@@ -20,15 +20,28 @@ EXCUSE = (
     "and I forgot where the office was."
 )
 
+MAX_LINE_CHARS = 140
+MIN_LINE_CHARS = 1
+
 OUTPUT_PATH = Path("/output/entry.txt")
 
 
-def main() -> None:
-    line = EXCUSE.strip()
-    if not 1 <= len(line) <= 140:
-        raise ValueError("excuse must be 1-140 characters, got %d" % len(line))
-    if "\n" in line or "\r" in line:
+def check_line_gate(line: str) -> str:
+    """Enforce the competition's sealed-scorer gate: UTF-8 text of 1-140
+    characters, not only white space, exactly one line."""
+    stripped = line.strip()
+    if not MIN_LINE_CHARS <= len(stripped) <= MAX_LINE_CHARS:
+        raise ValueError(
+            "excuse must be %d-%d characters, got %d"
+            % (MIN_LINE_CHARS, MAX_LINE_CHARS, len(stripped))
+        )
+    if "\n" in stripped or "\r" in stripped:
         raise ValueError("excuse must be a single line")
+    return stripped
+
+
+def main() -> None:
+    line = check_line_gate(EXCUSE)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     # No trailing newline: the file is exactly the line, keeping the
     # byte count minimal (ties on Judge win rate go to the smaller text).
